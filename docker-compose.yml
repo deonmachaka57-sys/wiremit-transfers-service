@@ -1,0 +1,62 @@
+# Start everything:     docker compose up --build
+# Run the tests:        docker compose run --rm tests
+# Reset the database:   docker compose down -v   (then `up` again)
+#
+# Settings come from the .env file (copy .env.example to .env first).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-wiremit}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your .env file}
+      POSTGRES_DB: ${DB_NAME:-wiremit}
+    volumes:
+      # Files in this folder run once, in name order, when the database is first created.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      # Available inside the container for the demo queries.
+      - ./db/queries.sql:/sql/queries.sql:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      target: production
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-wiremit}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your .env file}
+      DB_NAME: ${DB_NAME:-wiremit}
+      PORT: 3000
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Only runs when asked for: docker compose run --rm tests
+  tests:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-wiremit}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your .env file}
+      # The tests use their own database, so your demo data is never touched.
+      DB_NAME_TEST: wiremit_test
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
