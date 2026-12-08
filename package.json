@@ -1,0 +1,16 @@
+{
+  "name": "wiremit-transfers-service",
+  "version": "1.0.0",
+  "description": "Wiremit transfers service (Graduate Trainee take-home practical)",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "test": "jest"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
