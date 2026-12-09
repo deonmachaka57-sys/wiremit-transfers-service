@@ -8,7 +8,7 @@ Built with Node.js 22, Express 5 and PostgreSQL 16, with Jest and Supertest for 
 
 I focused on **backend and data**.
 
-<!-- TODO (Deon): rewrite this paragraph in your own words. Say why backend and data are your strengths, e.g. your API work on other projects. -->
+I chose data and backend since those are the areas that I have more strength and I am passionate about. At my current role I am also the one responsible for the backend and databse management.
 
 On the data side, the database protects itself rather than trusting the API: money is stored as `NUMERIC(12,2)`, the amount range, status values and `total = amount + fee` are enforced with `CHECK` constraints, and a composite foreign key guarantees that a transfer's recipient belongs to the same customer who is sending. The queries use indexes designed for them, and "this month" is calculated in Harare time.
 
@@ -164,7 +164,6 @@ docker-compose.yml    API, database and tests
 
 ## What I would do next
 
-<!-- TODO (Deon): review this list and keep the ones you agree with. -->
 
 - **Authentication**, so customers can only see and create their own transfers.
 - **Idempotency keys** on `POST /transfers`, so a retried request (for example after a network timeout) cannot create the same transfer twice.
@@ -175,4 +174,4 @@ docker-compose.yml    API, database and tests
 
 ## Not finished
 
-<!-- TODO (Deon): list anything you did not finish, or write "Everything in the brief is done." -->
+-Everything in the brief is done. The optional web page was not built, because I chose to focus on backend and data.
